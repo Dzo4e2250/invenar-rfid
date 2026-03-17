@@ -1,0 +1,12 @@
+.env
+.env.*
+!.env.example
+*.pyc
+__pycache__/
+*.egg-info/
+dist/
+build/
+.eggs/
+*.xlsx
+/app/data/
+.DS_Store

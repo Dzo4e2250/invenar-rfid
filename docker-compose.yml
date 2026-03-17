@@ -1,0 +1,49 @@
+services:
+  label-scanner:
+    build: .
+    container_name: lindstrom-label-scanner
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:6232:8000"
+    volumes:
+      - scanner-data:/app/data
+    environment:
+      - ENVIRONMENT=${ENVIRONMENT:-production}
+      - ALLOWED_ORIGINS=${ALLOWED_ORIGINS:-}
+      - DATABASE_URL=${DATABASE_URL}
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - OPENROUTER_API_KEY=${OPENROUTER_API_KEY:-}
+      - OPENROUTER_BASE_URL=${OPENROUTER_BASE_URL:-https://openrouter.ai/api/v1}
+      - PASSWORD_SALT=${PASSWORD_SALT}
+      - DEFAULT_USER_EMAIL=${DEFAULT_USER_EMAIL:-}
+      - DEFAULT_USER_PASSWORD=${DEFAULT_USER_PASSWORD:-}
+      - DEFAULT_USER_EMAIL_2=${DEFAULT_USER_EMAIL_2:-}
+      - DEFAULT_USER_PASSWORD_2=${DEFAULT_USER_PASSWORD_2:-}
+    networks:
+      - sb_default
+      - npm_network
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 30s
+      timeout: 10s
+      start_period: 15s
+      retries: 3
+    mem_limit: 2048m
+    cpus: 2.0
+    mem_reservation: 256m
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  scanner-data:
+    name: lindstrom-scanner-data
+
+networks:
+  sb_default:
+    external: true
+  npm_network:
+    name: npm_npm_network
+    external: true
